@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <style>
+        body {
+            background-color: #333;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        input {
+            padding: 10px;
+            margin: 10px;
+            width: 200px;
+            border: none;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #555;
+            color: #fff;
+        }
+        #forecast {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .day {
+            background-color: #444;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px;
+            width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Weather Dashboard</h1>
+    <input type="text" id="cityInput" placeholder="Enter city" />
+    <button onclick="getWeather()">Search</button>
+
+    <div id="currentWeather"></div>
+    <div id="forecast"></div>
+
+    <script>
+        async function getWeather() {
+            const city = document.getElementById('cityInput').value;
+            const apiKey = 'YOUR_API_KEY'; // Replace with your OpenWeatherMap API key
+            const currentWeatherResponse = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`);
+            const currentWeatherData = await currentWeatherResponse.json();
+
+            const forecastResponse = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`);
+            const forecastData = await forecastResponse.json();
+
+            displayCurrentWeather(currentWeatherData);
+            displayForecast(forecastData);
+        }
+
+        function displayCurrentWeather(data) {
+            const weatherDiv = document.getElementById('currentWeather');
+            weatherDiv.innerHTML = `<h2>Current Weather in ${data.name}</h2>`+
+                                    `<p>Temperature: ${data.main.temp} °C</p>`+
+                                    `<p>Humidity: ${data.main.humidity} %</p>`+
+                                    `<p>Wind Speed: ${data.wind.speed} m/s</p>`;
+        }
+
+        function displayForecast(data) {
+            const forecastDiv = document.getElementById('forecast');
+            forecastDiv.innerHTML = ''; // Clear previous forecasts
+            data.list.forEach((item, index) => {
+                if (index % 8 === 0) { // Get data points for every 24 hours
+                    const dayDiv = document.createElement('div');
+                    dayDiv.classList.add('day');
+                    dayDiv.innerHTML = `<h3>${new Date(item.dt * 1000).toLocaleDateString()}</h3>`+
+                                        `<p>Temp: ${item.main.temp} °C</p>`+
+                                        `<p>Humidity: ${item.main.humidity} %</p>`;
+                    forecastDiv.appendChild(dayDiv);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
