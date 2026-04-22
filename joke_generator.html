@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Joke Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        button {
+            margin: 10px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .dark {
+            background-color: #333;
+            color: white;
+        }
+        .favorites {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Random Joke Generator</h1>
+        <div id="joke" style="font-size: 24px; margin: 20px 0;"></div>
+        <button id="newJokeBtn">Get a New Joke</button>
+        <button id="shareBtn">Share this Joke</button>
+        <button id="favBtn">Add to Favorites</button>
+        <button id="themeToggle">Toggle Dark Theme</button>
+        <div class="favorites" id="favoritesContainer"></div>
+    </div>
+
+    <script>
+        const jokeEl = document.getElementById('joke');
+        const newJokeBtn = document.getElementById('newJokeBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const favBtn = document.getElementById('favBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const favoritesContainer = document.getElementById('favoritesContainer');
+        let favorites = [];
+
+        async function fetchJoke() {
+            const response = await fetch('https://api.jokeapi.dev/joke/Any');
+            const data = await response.json();
+            jokeEl.innerHTML = data.setup ? `${data.setup} <br><strong>${data.delivery}</strong>` : data.joke;
+        }
+
+        newJokeBtn.addEventListener('click', fetchJoke);
+
+        shareBtn.addEventListener('click', () => {
+            const jokeText = jokeEl.innerText;
+            navigator.share({
+                title: 'Check out this joke!',
+                text: jokeText,
+                url: window.location.href,
+            });
+        });
+
+        favBtn.addEventListener('click', () => {
+            const jokeText = jokeEl.innerText;
+            if (favorites.includes(jokeText)) {
+                alert('This joke is already in your favorites!');
+            } else {
+                favorites.push(jokeText);
+                renderFavorites();
+            }
+        });
+
+        function renderFavorites() {
+            favoritesContainer.innerHTML = '<h3>Favorites</h3>' + favorites.map(fav => `<p>${fav}</p>`).join('');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+        });
+
+        // Fetch the first joke on load
+        fetchJoke();
+    </script>
+</body>
+</html>
